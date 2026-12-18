@@ -2,10 +2,9 @@ pipeline {
     agent any
 
     environment {
-        CONTAINER_ID = ""
-        SUM_PY_PATH = "sum.py"
+        SUM_PY_PATH    = "sum.py"
         TEST_FILE_PATH = "test_variables.txt"
-        DIR_PATH = "."
+        DIR_PATH       = "."
     }
 
     stages {
@@ -19,10 +18,12 @@ pipeline {
             steps {
                 script {
                     def output = sh(script: 'docker run -d sum-app', returnStdout: true)
-                    env.CONTAINER_ID = output?.trim()
-                    if (!env.CONTAINER_ID) {
+                    echo "RAW docker run output: [${output}]"
+                    def id = output?.trim()
+                    if (!id) {
                         error "Docker did not return a container ID"
                     }
+                    env.CONTAINER_ID = id
                     echo "Started container: ${env.CONTAINER_ID}"
                 }
             }
