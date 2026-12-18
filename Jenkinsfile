@@ -39,7 +39,7 @@ pipeline {
                         def arg2 = vars[1]
                         def expectedSum = vars[2].toFloat()
 
-                        def output = sh(script: "docker exec ${env.CONTAINER_ID} python ${SUM_PY_PATH} ${arg1} ${arg2}", returnStdout: true)
+                        def output = sh(script: "docker exec ${env.CONTAINER_ID} python /app/sum.py ${arg1} ${arg2}", returnStdout: true)
                         def result = output.split('\n')[-1].trim().toFloat()
                         if (Math.abs(result - expectedSum) < 0.0001) {
                             echo "SUCCESS: ${arg1} + ${arg2} = ${result} (expected ${expectedSum})"
@@ -59,8 +59,8 @@ pipeline {
                         usernameVariable: 'DOCKER_USERNAME', 
                         passwordVariable: 'DOCKER_TOKEN')]) {
                     sh 'echo $DOCKER_TOKEN | docker login -u $DOCKER_USERNAME --password-stdin'
-                    sh "docker tag sum-app ${DOCKER_USERNAME}/sum-app:latest"
-                    sh "docker push ${DOCKER_USERNAME}/sum-app:latest"
+                    sh 'docker tag sum-app $DOCKER_USERNAME/sum-app:latest'
+                    sh 'docker push $DOCKER_USERNAME/sum-app:latest'
                 }
             }
         }
@@ -69,9 +69,9 @@ pipeline {
     post {
         always {
             script {
-                if (env.CONTAINER_ID != "") {
-                    sh "docker stop ${env.CONTAINER_ID}"
-                    sh "docker rm ${env.CONTAINER_ID}"
+                if (env.CONTAINER_ID?.trim()) {
+                    sh "docker stop ${env.CONTAINER_ID} || true"
+                    sh "docker rm ${env.CONTAINER_ID} || true"
                 }
             }
         }
