@@ -19,8 +19,10 @@ pipeline {
             steps {
                 script {
                     def output = sh(script: 'docker run -d sum-app', returnStdout: true)
-                    def lines = output.split('\n')
-                    env.CONTAINER_ID = lines[-1].trim()
+                    env.CONTAINER_ID = output?.trim()
+                    if (!env.CONTAINER_ID) {
+                        error "Docker did not return a container ID"
+                    }
                     echo "Started container: ${env.CONTAINER_ID}"
                 }
             }
